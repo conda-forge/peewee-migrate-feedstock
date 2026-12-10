@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
+schema_version: 1
+
+context:
+  name: peewee-migrate
+  version: "2.5.0"
+
+package:
+  name: ${{ name|lower }}
+  version: ${{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/source/p/peewee-migrate/peewee_migrate-${{ version }}.tar.gz
+  sha256: aeefae38c24260bfb3497c69e88e0b8139141a8d9d0533f8bab27b07ddb0f246
+
+build:
+  number: 1
+  noarch: python
+  script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  python:
+    entry_points:
+      - pw_migrate = peewee_migrate.cli:cli
+      - pw-migrate = peewee_migrate.cli:cli
+
+requirements:
+  host:
+    - python ${{ python_min }}.*
+    - pip
+    - uv-build >=0.10.2,<0.14.0
+  run:
+    - python >=${{ python_min }}
+    - peewee >=4.4
+    - click
+
+tests:
+  - python:
+      imports:
+        - peewee_migrate
+      pip_check: true
+      python_version:
+        - ${{ python_min }}.*
+        - "*"
+  - requirements:
+      run:
+        - pip
+        - python ${{ python_min }}.*
+    script:
+      - pw_migrate --help
+      - pw-migrate --help
+  - requirements:
+      run:
+        - pip
+        - python
+    script:
+      - pw_migrate --help
+      - pw-migrate --help
+
+about:
+  summary: Support for migrations in Peewee ORM
+  license: MIT
+  license_file: LICENSE
+  homepage: https://github.com/klen/peewee_migrate
+
+extra:
+  recipe-maintainers:
+    - rxm7706
